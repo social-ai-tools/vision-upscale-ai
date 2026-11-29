@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionUpscale AI — Free Open-Source Topaz Video AI Alternative (4K/8K 60fps WebGL2 Enhancer)</title>
+  <meta name="description" content="Free &amp; open-source alternative to Topaz Video AI: instant browser WebGL2 1080p/4K GPU upscaling, low-light denoising &amp; Pro Desktop 4K/8K 60/120fps Real-ESRGAN studio by Social AI Tools." />
+  <meta name="keywords" content="Topaz Video AI alternative, free Topaz alternative open source, AI video upscaler, 4K video enhancer, 8K video upscaler, 60fps video converter, 120fps interpolation, WebGL2 video upscaler, Real-ESRGAN GUI, VisionUpscale AI, Social AI Tools" />
+  <meta name="author" content="Social AI Tools" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vision-upscale-web.vercel.app/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vision-upscale-web.vercel.app/" />
+  <meta property="og:title" content="VisionUpscale AI — Free Open-Source Topaz Video AI Alternative" />
+  <meta property="og:description" content="Enhance &amp; upscale videos locally in WebGL2 for free — zero uploads. Request Consultation-First Pro Desktop (4K/8K, 60/120fps, Proteus, Real-ESRGAN AI)." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VisionUpscale AI — Free Topaz Video AI Alternative (4K/8K 60fps)" />
+  <meta name="twitter:description" content="Free local WebGL2 video enhancer + Consultation-First Pro Desktop. Try before you pay." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "VisionUpscale AI",
+    "operatingSystem": "macOS, Windows, Linux, Web",
+    "applicationCategory": "MultimediaApplication",
+    "url": "https://vision-upscale-web.vercel.app/",
+    "author": {
+      "@type": "Organization",
+      "name": "Social AI Tools",
+      "url": "https://github.com/social-ai-tools/vision-upscale-ai"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Edition",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro Consultation & License",
+        "price": "29",
+        "priceCurrency": "USD"
+      }
+    ],
+    "description": "4K & 8K 60fps/120fps AI Video Upscaler and Cinema Enhancer built by Deepak Sharma."
+  }
+  </script>
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>VisionUpscale AI</h1>
+        <span class="subtitle">4K / 8K • 60/120 FPS Video Enhancer • Created by <strong>Deepak Sharma</strong></span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="tierBadge" class="badge">Detecting GPU Tier...</span>
+      <span id="gpuBadge" class="badge ok">Checking WebGL2...</span>
+      <button id="licenseBtn" class="btn btn-secondary">🔑 Unlock Pro</button>
+      <button id="demoLoadBtn" class="btn btn-secondary">⚡ Try Demo Clip</button>
+      <label for="fileInput" class="btn btn-primary">📁 Upload Video</label>
+    </div>
+  </header>
+
+  <input id="fileInput" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.avi" class="sr-only" />
+
+  <main class="workspace">
+    <section class="stage">
+      <!-- Upload Dropzone -->
+      <div id="dropzone" class="dropzone">
+        <div class="drop-icon">🎬</div>
+        <h2>Drop a video or load a reference clip to test Before &amp; After</h2>
+        <p>100% client-side WebGL2 GPU processing — zero server uploads. See real-time sharpness, denoise &amp; 4K/8K Cinema Look side-by-side.</p>
+        <div class="drop-actions">
+          <label for="fileInput" class="btn btn-primary">📁 Choose Video</label>
+          <button id="dropDemoBtn" class="btn btn-secondary">⚡ Load Reference Clip</button>
+        </div>
+      </div>
+
+      <!-- Active Player & Live Before/After Split Stage -->
+      <div id="playerArea" class="player-area hidden">
+        <div class="compare-header">
+          <div id="origBanner" class="meta-box">
+            <span class="meta-tag">ORIGINAL (BEFORE)</span>
+            <strong id="origText">-</strong>
+          </div>
+          <div class="arrow">→</div>
+          <div id="targetBanner" class="meta-box target">
+            <span class="meta-tag">ENHANCED TARGET (AFTER)</span>
+            <strong id="targetText">-</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="zoom-group">
+            <span>Compare:</span>
+            <button id="toggleCompareBtn" class="mini-btn active">Split View</button>
+            <button id="zoomFitBtn" class="mini-btn active" data-zoom="1">Fit</button>
+            <button id="zoom2xBtn" class="mini-btn" data-zoom="2">2×</button>
+            <button id="playPauseBtn" class="mini-btn">▶ Play</button>
+          </div>
+          <div class="split-control" id="splitControlWrap">
+            <span>Split:</span>
+            <input id="splitSlider" type="range" min="5" max="95" value="50" />
+          </div>
+          <div id="statusText" class="status-text">Ready</div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <span class="corner-pill left" id="lblBefore">BEFORE • Original</span>
+          <span class="corner-pill right" id="lblAfter">AFTER • Enhanced</span>
+          <canvas id="glCanvas"></canvas>
+        </div>
+
+        <div class="timeline-bar">
+          <span>Timeline:</span>
+          <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" />
+          <span id="timeLabel">0.0s / 0.0s</span>
+        </div>
+
+        <div id="exportProgressBox" class="progress-box hidden">
+          <div class="progress-head">
+            <span id="exportLabel">Rendering in browser GPU...</span>
+            <span id="exportPct">0%</span>
+          </div>
+          <div class="progress-track"><div id="exportFill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="downloadBox" class="download-box hidden">
+          <span>Enhanced video ready!</span>
+          <a id="downloadLink" class="btn btn-green" download="vision_upscaled.webm">⬇ Download Video</a>
+        </div>
+      </div>
+
+      <!-- Built-In Reference Before/After Showcase -->
+      <section class="showcase-section">
+        <div class="tier-head">
+          <div>
+            <h3>Live Reference Previews: Before vs After Quality Showcase</h3>
+            <p class="tier-sub">Compare blurry compressed footage (Left) vs VisionUpscale Proteus / Cinema 4K enhancement (Right). Drag sliders or load into Studio.</p>
+          </div>
+          <button id="loadShowcaseBtn" class="btn btn-secondary">⚡ Test Reference Video Live</button>
+        </div>
+        <div class="showcase-grid">
+          <div class="showcase-card">
+            <div class="showcase-top">
+              <strong>Demo 1: Macro Eye Detail (Low-Res Blurry → 4K Sharp Lashes &amp; Iris)</strong>
+              <span class="pay-pill">Proteus + CAS</span>
+            </div>
+            <div class="ref-wrap">
+              <canvas id="refCanvas1" width="720" height="405"></canvas>
+              <input id="refSlider1" class="ref-range" type="range" min="5" max="95" value="50" aria-label="Demo 1 before after slider" />
+            </div>
+          </div>
+          <div class="showcase-card">
+            <div class="showcase-top">
+              <strong>Demo 2: Urban Architecture (Soft 160p → 4K/8K Crisp Skyline)</strong>
+              <span class="pay-pill">Cinema 4K + 60fps</span>
+            </div>
+            <div class="ref-wrap">
+              <canvas id="refCanvas2" width="720" height="405"></canvas>
+              <input id="refSlider2" class="ref-range" type="range" min="5" max="95" value="50" aria-label="Demo 2 before after slider" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hardware Auto-Detector & Trust Section -->
+      <section class="tier-section">
+        <div class="tier-head">
+          <div>
+            <h3>Smart Hardware Auto-Detector &amp; Free vs Pro Editions</h3>
+            <p class="tier-sub" id="detectedHardwareText">Inspecting your browser GPU &amp; system memory...</p>
+          </div>
+          <div class="creator-actions">
+            <span class="author-pill">Creator: Deepak Sharma</span>
+            <a id="btnInstagram" class="social-btn" href="https://www.instagram.com/sharmadeepak_01/" target="_blank" rel="noopener">Instagram</a>
+            <a id="btnLinkedIn" class="social-btn" href="https://www.linkedin.com/in/deepaksharma786/" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+
+        <div class="tier-grid">
+          <div id="cardTier1" class="tier-card">
+            <div class="tier-title">Tier 1 • Ultra GPU (Pro)</div>
+            <div class="tier-spec">NVIDIA RTX / Apple Pro-Max-Ultra / 24+ GB RAM</div>
+            <div class="tier-desc">8K HEVC + Real-ESRGAN x4+ Neural AI + 120fps interpolation.</div>
+          </div>
+          <div id="cardTier2" class="tier-card">
+            <div class="tier-title">Tier 2 • Studio GPU (Pro)</div>
+            <div class="tier-spec">Apple Silicon (M1–M5) / Vulkan GPU (8–16 GB RAM)</div>
+            <div class="tier-desc">Fast Cinema 4K VideoToolbox GPU + RealESR-Video v3 for short clips.</div>
+          </div>
+          <div id="cardTier3" class="tier-card">
+            <div class="tier-title">Tier 3 • Free / Lightweight</div>
+            <div class="tier-spec">Browser WebGL2 / CPU-only Desktop</div>
+            <div class="tier-desc">Free 1080p HD WebGL2 upscaling right here or Fast CPU desktop mode.</div>
+          </div>
+        </div>
+
+        <div class="install-box">
+          <span class="install-label">Desktop Studio Install (Auto-detects Tier):</span>
+          <code class="install-cmd">./install.sh &amp;&amp; ./start.sh</code>
+          <span class="install-note">(Mac/Linux — or <code>install.bat</code> on Windows)</span>
+        </div>
+
+        <div class="trust-card">
+          <div class="trust-head">
+            <strong>Genuine Consultation-First Promise — Try Before You Pay</strong>
+            <span class="badge ok">Zero Upfront Payment</span>
+          </div>
+          <p class="tier-sub">
+            We do not take money blindly upfront. Submit a quick request with your workflow — Deepak Sharma will personally email you, discuss your video &amp; hardware requirements, and deliver your custom Pro access first. Payment via <strong>UPI or Card</strong> is requested only after you are satisfied.
+          </p>
+          <div class="trust-badges">
+            <span class="pay-pill">✓ Official Email Consultation</span>
+            <span class="pay-pill">✓ Pay After Satisfaction</span>
+            <span class="pay-pill">💳 Card &amp; UPI Supported Later</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="sidebar">
+      <div class="panel-group">
+        <label class="group-title">1. Target Resolution</label>
+        <div class="pill-grid four" id="resPills">
+          <button class="pill" data-target="source">Source</button>
+          <button class="pill active" data-target="1080p">1080p Free</button>
+          <button class="pill" data-target="4k">4K UHD 🔒</button>
+          <button class="pill" data-target="8k">8K UHD 🔒</button>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <label class="group-title">2. Frame Rate / Motion</label>
+        <div class="pill-grid three" id="fpsPills">
+          <button class="pill active" data-fps="orig">Original</button>
+          <button class="pill" data-fps="60">60 FPS 🔒</button>
+          <button class="pill" data-fps="120">120 FPS 🔒</button>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <label class="group-title">3. Topaz-Style AI Engine</label>
+        <div class="mode-list" id="lookList">
+          <button class="mode-card active" data-look="clean">
+            <strong>Clean Studio Upscale (Free)</strong>
+            <span>Sharp edge detail with original natural colors</span>
+          </button>
+          <button class="mode-card" data-look="cinema">
+            <strong>Instagram 4K Cinema Look 🔒</strong>
+            <span>Pro: Rich contrast, vibrant punch &amp; crisp detail</span>
+          </button>
+          <button class="mode-card" data-look="proteus">
+            <strong>Proteus Texture Recovery 🔒</strong>
+            <span>Pro: Heavy compression cleanup + micro-sharpening</span>
+          </button>
+          <button class="mode-card" data-look="iris">
+            <strong>Iris Low-Light &amp; Face Clean 🔒</strong>
+            <span>Pro: Noise smoothing + balanced highlights</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <label class="group-title">4. Fine Tuning</label>
+        <div class="slider-row">
+          <div class="slider-label"><span>Edge Sharpness (CAS)</span><span id="valSharp">72</span></div>
+          <input id="slSharpen" type="range" min="0" max="100" value="72" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Texture Detail</span><span id="valDetail">50</span></div>
+          <input id="slDetail" type="range" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Noise Cleanup</span><span id="valDenoise">20</span></div>
+          <input id="slDenoise" type="range" min="0" max="100" value="20" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Cinema Contrast (Pro)</span><span id="valPop">35</span></div>
+          <input id="slPop" type="range" min="0" max="100" value="35" />
+        </div>
+      </div>
+
+      <div class="pro-box" id="proPromoBox">
+        <div class="pro-box-head">
+          <strong>Request VisionUpscale Pro</strong>
+          <span class="price-tag">Pay After Delivery</span>
+        </div>
+        <p class="note-muted">No upfront payment. Consult first via official email for 4K/8K, 60/120fps, Proteus &amp; Real-ESRGAN Desktop, then pay via UPI or Card once satisfied.</p>
+        <div class="pro-btn-row">
+          <button id="buyProBtn" class="btn btn-green">📩 Request Access</button>
+          <button id="openKeyBtn" class="btn btn-secondary">🔑 Enter Key</button>
+        </div>
+        <div class="pay-methods-row">
+          <span class="pay-pill">UPI</span>
+          <span class="pay-pill">Debit / Credit Card</span>
+          <span class="pay-pill">After Trial</span>
+        </div>
+      </div>
+
+      <div class="cta-stack">
+        <button id="exportBtn" class="btn btn-primary" disabled>🚀 Record &amp; Export Video</button>
+        <p class="note-muted">
+          100% browser GPU (<code>WebGL2 + MediaRecorder</code>). Desktop app adds Apple VideoToolbox &amp; Real-ESRGAN neural frames.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer" id="creator-links">
+    <span>VisionUpscale AI • Built by <strong>Deepak Sharma</strong> • Copyright © 2026</span>
+    <span>Free Web Edition + Pro Desktop Studio</span>
+  </footer>
+
+  <div id="licenseModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>VisionUpscale Pro — Consultation &amp; License</h3>
+        <button id="licCloseBtn" class="btn btn-secondary">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="tabReqBtn" class="mini-btn active">📩 Request Consultation</button>
+        <button id="tabKeyBtn" class="mini-btn">🔑 Activate Key</button>
+      </div>
+
+      <div id="paneRequest" class="modal-pane">
+        <p class="tier-sub">
+          No upfront payment required. Share your details below — Deepak Sharma will follow up by official email to tailor &amp; deliver your Pro setup first. Once verified, you can pay via <strong>UPI</strong> or <strong>Card</strong>.
+        </p>
+        <input id="reqNameInput" type="text" class="text-input" placeholder="Your Full Name" />
+        <input id="reqEmailInput" type="email" class="text-input" placeholder="Your Official Email (where we should reply)" />
+        <textarea id="reqNotesInput" class="text-input text-area" rows="3" placeholder="Tell us about your videos (e.g. 4K/8K 60fps/120fps, Mac/Windows GPU, custom workflow)..."></textarea>
+        <div id="reqFeedback" class="modal-feedback hidden"></div>
+        <div class="pro-btn-row">
+          <button id="reqSubmitBtn" class="btn btn-green">📩 Send Consultation Request</button>
+        </div>
+        <div class="pay-methods-row">
+          <span class="pay-pill">✓ Zero Upfront Fee</span>
+          <span class="pay-pill">✓ Direct Email Follow-up</span>
+          <span class="pay-pill">💳 UPI / Card After Delivery</span>
+        </div>
+      </div>
+
+      <div id="paneKey" class="modal-pane hidden">
+        <p id="licStatusText" class="tier-sub">Already received your <code>VUPRO...</code> license key? Enter it below to unlock 4K/8K UHD, 60/120fps, Proteus &amp; Cinema Look.</p>
+        <input id="licKeyInput" type="text" class="text-input" placeholder="VUPRO.eyJwbGFuIjoicHJvIi..." />
+        <div id="licFeedback" class="modal-feedback hidden"></div>
+        <div class="pro-btn-row">
+          <button id="licActivateBtn" class="btn btn-primary">Activate Pro Key</button>
+          <button id="licDeactivateBtn" class="btn btn-secondary hidden">Revert to Free</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <video id="srcVideo" class="sr-video" playsinline muted></video>
+  <script src="/app.js"></script>
+</body>
+</html>
