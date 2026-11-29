@@ -317,7 +317,7 @@ const demoImages = {
   city: null,
 };
 
-function loadDemoImage(key, url) {
+function loadDemoImage(key, url, fallbackUrl = null) {
   return new Promise((resolve) => {
     if (demoImages[key] && demoImages[key].complete && demoImages[key].naturalWidth) {
       resolve(demoImages[key]);
@@ -329,14 +329,26 @@ function loadDemoImage(key, url) {
       demoImages[key] = img;
       resolve(img);
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      if (fallbackUrl && img.src !== fallbackUrl) {
+        const fb = new Image();
+        fb.onload = () => {
+          demoImages[key] = fb;
+          resolve(fb);
+        };
+        fb.onerror = () => resolve(null);
+        fb.src = fallbackUrl;
+      } else {
+        resolve(null);
+      }
+    };
     img.src = url;
   });
 }
 
 async function buildDemoVideoClip() {
-  $("statusText").textContent = "Loading Pexels Macro Eye demo clip...";
-  const img = await loadDemoImage("eye", "/api/demo-image?id=eye");
+  $("statusText").textContent = "Loading Macro Eye demo clip...";
+  const img = await loadDemoImage("eye", "/api/demo-image?id=eye", "/assets/demo_eye_after.jpg");
   if (!img) {
     $("statusText").textContent = "Could not load demo image — please upload a video file.";
     return;
@@ -445,11 +457,11 @@ function drawImageCompare(canvas, splitVal, img) {
 
 function initShowcases() {
   const configs = [
-    { key: "eye", url: "/api/demo-image?id=eye", canvas: $("refCanvas1"), slider: $("refSlider1") },
-    { key: "city", url: "/api/demo-image?id=city", canvas: $("refCanvas2"), slider: $("refSlider2") },
+    { key: "eye", url: "/api/demo-image?id=eye", fallback: "/assets/demo_eye_after.jpg", canvas: $("refCanvas1"), slider: $("refSlider1") },
+    { key: "city", url: "/api/demo-image?id=city", fallback: "/assets/demo_city_after.jpg", canvas: $("refCanvas2"), slider: $("refSlider2") },
   ];
-  configs.forEach(async ({ key, url, canvas, slider }) => {
-    const img = await loadDemoImage(key, url);
+  configs.forEach(async ({ key, url, fallback, canvas, slider }) => {
+    const img = await loadDemoImage(key, url, fallback);
     const redraw = () => drawImageCompare(canvas, Number(slider.value), img);
     redraw();
     slider.addEventListener("input", redraw);
