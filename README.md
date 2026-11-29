@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.svg" alt="VisionUpscale AI Logo — Free Open-Source Topaz Video AI Alternative" width="680" />
+</p>
+
 # VisionUpscale AI — Free Open-Source Alternative to Topaz Video AI (4K/8K 60fps)
 
 [![Live Web App](https://img.shields.io/badge/Live%20Web%20Enhancer-vision--upscale--web.vercel.app-3b82f6?style=for-the-badge)](https://vision-upscale-web.vercel.app)

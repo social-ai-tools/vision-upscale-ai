@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" width="720" height="140">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="140" rx="22" fill="#090d16"/>
+  <rect x="2" y="2" width="716" height="136" rx="20" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <rect x="28" y="28" width="84" height="84" rx="20" fill="#0f172a" stroke="url(#g1)" stroke-width="3"/>
+  <path d="M46 50L70 92L94 50" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="96" cy="44" r="5" fill="#10b981"/>
+  <text x="136" y="66" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800">VisionUpscale AI</text>
+  <text x="136" y="98" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="500">Free Open-Source Topaz Video AI Alternative • 4K/8K WebGL2</text>
+</svg>
