@@ -8,6 +8,20 @@
 
 ---
 
+## Real Before & After Quality Comparison (160p Input vs 4K Upscaled Output)
+
+> Zero fake color-filters — real micro-texture & edge recovery comparing compressed low-res frames against **VisionUpscale AI 4K** restoration:
+
+### Skin, Iris & Fine Hair Recovery (160p → 4K)
+![Before 160p vs After 4K Portrait Eye Restoration](./assets/showcase-eye-4k.png)
+
+### Low-Light Neon Typography & Edge Sharpening (160p → 4K)
+![Before 160p vs After 4K Urban Neon Restoration](./assets/showcase-city-4k.png)
+
+👉 **Test it live on your own video in seconds (Free WebGL2 GPU Demo):** **[vision-upscale-web.vercel.app](https://vision-upscale-web.vercel.app)**
+
+---
+
 ## Why VisionUpscale AI?
 
 | Capability | VisionUpscale Free (Web Edition) | VisionUpscale Pro (Desktop Studio) |
